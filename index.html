@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101110">
+<title>GROOVE — DJ Music Discovery</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101110;color:#f1f1ed;font-family:Arial,sans-serif;padding-bottom:90px}
+header{padding:27px 22px 18px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:30px;font-weight:900;letter-spacing:-2px}
+.logo span{color:#c6fa62}
+.sub{font-size:10px;color:#777;letter-spacing:3px;margin-top:4px}
+.avatar{border:1px solid #444;border-radius:50%;width:39px;height:39px;display:grid;place-items:center;color:#c6fa62}
+main{padding:8px 20px}
+h1{font-size:31px;letter-spacing:-1.5px;margin:12px 0 6px}
+.muted{color:#858780;font-size:13px}
+.section{margin-top:30px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.section-head h2{font-size:17px;margin:0}
+.green{color:#c6fa62}
+.search{width:100%;background:#1b1d1b;border:1px solid #30332f;border-radius:12px;padding:15px;color:white;font-size:14px;outline:none}
+.track{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #292b28}
+.art{width:52px;height:52px;border-radius:7px;background:linear-gradient(135deg,#455147,#171a18);display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.track-info{flex:1;min-width:0}
+.track-title{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track-artist{font-size:12px;color:#898c85;margin-top:5px}
+.meta{font-size:10px;color:#c6fa62;margin-top:6px}
+.action{background:none;border:1px solid #42463e;color:#c6fa62;border-radius:8px;padding:8px 10px;font-size:17px}
+.primary{background:#c6fa62;color:#111;border:0;border-radius:10px;padding:13px 17px;font-weight:800}
+.secondary{background:#252823;color:#eee;border:1px solid #41443d;border-radius:10px;padding:12px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:#191b19;border-top:1px solid #333;display:flex;justify-content:space-around;padding:12px 4px max(12px,env(safe-area-inset-bottom));z-index:5}
+.tab{background:none;border:0;color:#858780;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:5px}
+.tab b{font-size:20px;font-weight:400}
+.tab.active{color:#c6fa62}
+.panel{display:none}
+.panel.active{display:block}
+.card{background:#1b1e1a;border:1px solid #30342e;border-radius:14px;padding:17px;margin-top:12px}
+input,select{font:inherit}
+.field{width:100%;padding:13px;background:#111310;border:1px solid #393d36;color:white;border-radius:9px;margin:7px 0 14px}
+label{font-size:12px;color:#aaa}
+.empty{padding:32px 12px;text-align:center;color:#858780;font-size:13px;border:1px dashed #383b35;border-radius:12px}
+.small{font-size:11px;color:#858780}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="logo">GROOVE<span>.</span></div><div class="sub">MUSIC DISCOVERY / DJ CULTURE</div></div>
+ <div class="avatar">D.</div>
+</header>
+<main>
+<section id="discover" class="panel active">
+ <p class="muted">YOUR SOUND. YOUR JOURNEY.</p>
+ <h1>Discover<br><span class="green">your groove.</span></h1>
+ <p class="muted">Find tracks that belong together.</p>
+ <div class="section">
+  <input id="search" class="search" placeholder="Search tracks or artists..." oninput="renderTracks()">
+ </div>
+ <div class="section">
+  <div class="section-head"><h2>Underground selection</h2><span class="small">CURATED VIBE</span></div>
+  <div id="discoverTracks"></div>
+ </div>
+ <div class="section">
+  <div class="card">
+   <span class="green small">GROOVE TIP</span>
+   <h2>It's all about the flow.</h2>
+   <p class="muted">Save tracks you love and start building your next journey.</p>
+  </div>
+ </div>
+</section>
+
+<section id="library" class="panel">
+ <p class="muted">YOUR PERSONAL COLLECTION</p>
+ <h1>My <span class="green">Library.</span></h1>
+ <p class="muted">All the sounds you want to keep.</p>
+ <div class="section-head section"><h2>Saved tracks</h2><span id="savedCount" class="small">0 TRACKS</span></div>
+ <div id="libraryTracks"></div>
+ <div class="section">
+  <h2>Add your own track</h2>
+  <div class="card">
+   <label>Track title</label><input id="newTitle" class="field" placeholder="Track name">
+   <label>Artist</label><input id="newArtist" class="field" placeholder="Artist name">
+   <label>BPM</label><input id="newBpm" class="field" type="number" placeholder="124">
+   <label>Musical key</label><input id="newKey" class="field" placeholder="Am">
+   <button class="primary" onclick="addTrack()">+ Add track</button>
+  </div>
+ </div>
+</section>
+
+<section id="sets" class="panel">
+ <p class="muted">PREPARE YOUR NEXT JOURNEY</p>
+ <h1>Set <span class="green">Builder.</span></h1>
+ <div class="card">
+  <label>New set name</label>
+  <input id="setName" class="field" placeholder="Sunday Afternoon">
+  <button class="primary" onclick="createSet()">+ Create set</button>
+ </div>
+ <div class="section">
+  <div class="section-head"><h2>Your sets</h2></div>
+  <div id="setList"></div>
+ </div>
+ <div class="section" id="activeSetArea"></div>
+</section>
+</main>
+
+<nav class="tabs">
+ <button class="tab active" onclick="showPage('discover',this)"><b>⌕</b>DISCOVER</button>
+ <button class="tab" onclick="showPage('library',this)"><b>▤</b>LIBRARY</button>
+ <button class="tab" onclick="showPage('sets',this)"><b>♫</b>MY SETS</button>
+</nav>
+
+<script>
+const demo=[
+{id:1,title:"Deep Inside",artist:"Underground Project",bpm:124,key:"Am",genre:"Minimal House"},
+{id:2,title:"Floating Points",artist:"Unknown Artist",bpm:125,key:"Am",genre:"Microhouse"},
+{id:3,title:"After Hours",artist:"Deep Motion",bpm:123,key:"Dm",genre:"Deep Tech"},
+{id:4,title:"Lost In Rhythm",artist:"Minimal Soul",bpm:124,key:"Gm",genre:"Minimal"},
+{id:5,title:"Slow Movement",artist:"Groove Theory",bpm:126,key:"Dm",genre:"Deep House"}
+];
+let tracks=JSON.parse(localStorage.getItem("grooveTracks")||"[]");
+let sets=JSON.parse(localStorage.getItem("grooveSets")||"[]");
+let activeSet=null;
+function save(){localStorage.setItem("grooveTracks",JSON.stringify(tracks));localStorage.setItem("grooveSets",JSON.stringify(sets));}
+function allTracks(){return [...demo,...tracks]}
+function showPage(id,btn){
+ document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+ btn.classList.add("active");
+ render();
+}
+function renderTracks(){
+ const q=(document.getElementById("search")?.value||"").toLowerCase();
+ const found=allTracks().filter(t=>(t.title+" "+t.artist+" "+t.genre).toLowerCase().includes(q));
+ document.getElementById("discoverTracks").innerHTML=found.length?found.map(t=>trackHTML(t,true)).join(""):'<div class="empty">No tracks found.</div>';
+}
+function trackHTML(t,canSave){
+ return `<div class="track"><div class="art">♫</div><div class="track-info"><div class="track-title">${esc(t.title)}</div><div class="track-artist">${esc(t.artist)}</div><div class="meta">${t.bpm||"—"} BPM · ${esc(t.key||"Unknown")} · ${esc(t.genre||"Underground")}</div></div><button class="action" onclick="${canSave?'saveTrack('+t.id+')':'removeTrack('+t.id+')'}">${canSave? (tracks.some(x=>x.id===t.id)||savedDemo.includes(t.id)?"✓":"+"):"×"}</button></div>`;
+}
+let savedDemo=JSON.parse(localStorage.getItem("grooveSavedDemo")||"[]");
+function saveTrack(id){
+ if(demo.some(t=>t.id===id)){if(!savedDemo.includes(id))savedDemo.push(id);localStorage.setItem("grooveSavedDemo",JSON.stringify(savedDemo));}
+ else if(!tracks.some(t=>t.id===id)){ }
+ render();
+}
+function removeTrack(id){
+ tracks=tracks.filter(t=>t.id!==id);savedDemo=savedDemo.filter(x=>x!==id);save();render();
+}
+function addTrack(){
+ const title=document.getElementById("newTitle").value.trim();
+ const artist=document.getElementById("newArtist").value.trim();
+ if(!title||!artist){alert("Please enter a track title and artist.");return;}
+ tracks.push({id:Date.now(),title,artist,bpm:document.getElementById("newBpm").value,key:document.getElementById("newKey").value,genre:"Underground"});
+ save();document.getElementById("newTitle").value="";document.getElementById("newArtist").value="";document.getElementById("newBpm").value="";document.getElementById("newKey").value="";render();
+}
+function createSet(){
+ const name=document.getElementById("setName").value.trim();if(!name)return alert("Enter a set name.");
+ sets.push({id:Date.now(),name,tracks:[]});save();document.getElementById("setName").value="";render();
+}
+function openSet(id){activeSet=id;render();}
+function addToSet(id){
+ const s=sets.find(x=>x.id===activeSet);if(s&&!s.tracks.includes(id))s.tracks.push(id);save();render();
+}
+function removeFromSet(id){
+ const s=sets.find(x=>x.id===activeSet);if(s)s.tracks=s.tracks.filter(x=>x!==id);save();render();
+}
+function renderSets(){
+ document.getElementById("setList").innerHTML=sets.length?sets.map(s=>`<div class="card" onclick="openSet(${s.id})"><b>${esc(s.name)}</b><p class="small">${s.tracks.length} TRACKS</p><span class="green small">OPEN SET →</span></div>`).join(""):'<div class="empty">No sets yet. Create your first DJ set above.</div>';
+ const s=sets.find(x=>x.id===activeSet);
+ document.getElementById("activeSetArea").innerHTML=s?`<h2>${esc(s.name)}</h2><p class="small">TRACKLIST · ${s.tracks.length} TRACKS</p>${s.tracks.map(id=>{let t=allTracks().find(x=>x.id===id);return t?trackHTML(t,false):""}).join("")}<h3 class="section">Add tracks</h3>${allTracks().map(t=>`<div class="track"><div class="track-info"><b>${esc(t.title)}</b><div class="track-artist">${esc(t.artist)} · ${t.bpm||"—"} BPM</div></div><button class="action" onclick="addToSet(${t.id})">+</button></div>`).join("")}`:"";
+}
+function renderLibrary(){
+ const saved=allTracks().filter(t=>tracks.some(x=>x.id===t.id)||savedDemo.includes(t.id));
+ document.getElementById("savedCount").textContent=saved.length+" TRACKS";
+ document.getElementById("libraryTracks").innerHTML=saved.length?saved.map(t=>trackHTML(t,false)).join(""):'<div class="empty">Your library is empty. Save tracks from Discover.</div>';
+}
+function render(){renderTracks();renderLibrary();renderSets();}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+render();
+</script>
+</body>
+</html>
